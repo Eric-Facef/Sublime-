@@ -1,0 +1,121 @@
+:root {
+  --bg: #0b1014;
+  --panel: #151d22;
+  --panel2: #1c262b;
+  --line: #2d3a40;
+  --text: #f3f7f5;
+  --muted: #a4b2b4;
+  --destaque: #57a8ff;
+  --destaque-hover: #89c4ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+button,
+input,
+select,
+textarea {
+  font-size: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Botões base */
+.icon-btn,
+.ghost,
+.primary,
+.chip,
+.step,
+.model-card,
+.swatch,
+.view-btn {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  border-radius: 10px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+
+.icon-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ghost,
+.primary {
+  padding: 11px 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ghost svg,
+.primary svg {
+  width: 16px;
+  height: 16px;
+}
+
+.primary {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #142018;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--destaque-hover);
+}
+
+.ghost:hover:not(:disabled),
+.icon-btn:hover:not(:disabled),
+.chip:hover {
+  border-color: #5e85ae;
+}

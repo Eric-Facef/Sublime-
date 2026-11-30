@@ -1,0 +1,30 @@
+import type { Projeto } from '@shared/types';
+
+export const projetoInicial = (): Projeto => ({
+  pecas: { camisa: true, calcao: true, meiao: true },
+  modeloCamisa: 'Clássica',
+  modeloCalcao: 'Tradicional',
+  estampa: 'diagonal',
+  escopo: 'ambos',
+  cores: {
+    camisa: ['#57a8ff', '#132b30'],
+    calcao: ['#132b30', '#57a8ff'],
+    meiao: ['#57a8ff', '#132b30'],
+  },
+  gola: 'Careca',
+  coresGola: ['#132b30', '#57a8ff'],
+  detalhes: { fecho: false, bolso: false, faixa: true, manga: true, punho: true },
+  posicaoEscudo: 'esquerdo',
+  time: 'ATLÉTICO',
+  numero: '10',
+  ladoTexto: 'costas',
+  posicaoTexto: 'alto',
+  fonte: 'Inter',
+  corTexto: '#ffffff',
+  logos: [],
+  goleiro: false,
+  corGoleiro: '#f7b846',
+  jogadores: [{ nome: '', numero: '10', tamanho: 'M', peca: 'Kit completo', quantidade: 1 }],
+  nomeSimulacao: '',
+  contato: { nome: '', telefone: '', cidade: '', observacoes: '' },
+});

@@ -1,0 +1,183 @@
+// Schema do banco (PostgreSQL) do Sublime + — Sistema de Personalização e Gestão de Uniformes.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Fluxo de produção do pedido (ver casos de uso: gerenciar pedidos, solicitar ajustes,
+// atualizar status de produção, notificar cliente para retirada).
+enum StatusPedido {
+  NOVO
+  EM_ANALISE
+  AJUSTES_SOLICITADOS
+  APROVADO
+  EM_PRODUCAO
+  PRONTO_PARA_RETIRADA
+  ENTREGUE
+  CANCELADO
+}
+
+enum Prioridade {
+  BAIXA
+  NORMAL
+  ALTA
+  URGENTE
+}
+
+enum PapelUsuario {
+  ADMIN
+  OPERADOR
+}
+
+enum TipoLogo {
+  ESCUDO
+  PATROCINIO
+  IMAGEM
+}
+
+/// Funcionários da Sublime + que acessam o painel administrativo.
+model Usuario {
+  id           String       @id @default(cuid())
+  nome         String
+  email        String       @unique
+  senhaHash    String
+  papel        PapelUsuario @default(OPERADOR)
+  ativo        Boolean      @default(true)
+  criadoEm     DateTime     @default(now())
+  atualizadoEm DateTime     @updatedAt
+
+  historico HistoricoStatus[]
+
+  @@map("usuarios")
+}
+
+/// Clientes finais (CRM simplificado). O telefone (somente dígitos) identifica o cliente.
+model Cliente {
+  id           String   @id @default(cuid())
+  nome         String
+  telefone     String   @unique
+  cidade       String   @default("")
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  pedidos Pedido[]
+
+  @@map("clientes")
+}
+
+model Pedido {
+  id            String       @id @default(cuid())
+  /// Número sequencial legível (protocolo: SPGU-AAAA-000123).
+  numero        Int          @unique @default(autoincrement())
+  /// Código aleatório usado no link público de acompanhamento.
+  codigoPublico String       @unique
+  status        StatusPedido @default(NOVO)
+  prioridade    Prioridade   @default(NORMAL)
+
+  clienteId String
+  cliente   Cliente @relation(fields: [clienteId], references: [id])
+
+  nomeSimulacao String @default("")
+  time          String @default("")
+  observacoes   String @default("")
+
+  // Orçamento calculado no servidor no momento do pedido (valor oficial).
+  quantidade    Int
+  precoBase     Decimal @db.Decimal(10, 2)
+  extras        Decimal @db.Decimal(10, 2)
+  subtotal      Decimal @db.Decimal(12, 2)
+  taxaDesconto  Decimal @db.Decimal(5, 4)
+  valorDesconto Decimal @db.Decimal(12, 2)
+  total         Decimal @db.Decimal(12, 2)
+
+  /// Projeto completo do simulador (sem as imagens; elas ficam em PedidoLogo).
+  projeto Json
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  jogadores PedidoJogador[]
+  logos     PedidoLogo[]
+  historico HistoricoStatus[]
+
+  @@index([status, criadoEm])
+  @@index([clienteId])
+  @@map("pedidos")
+}
+
+/// Lista de produção: uma linha por jogador/peça.
+model PedidoJogador {
+  id         String @id @default(cuid())
+  pedidoId   String
+  pedido     Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  ordem      Int
+  nome       String @default("")
+  numero     String @default("")
+  tamanho    String
+  peca       String
+  quantidade Int
+
+  @@index([pedidoId])
+  @@map("pedido_jogadores")
+}
+
+/// Escudo, patrocínios e imagens enviadas pelo cliente (arquivos em disco).
+model PedidoLogo {
+  id           String   @id @default(cuid())
+  pedidoId     String
+  pedido       Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  tipo         TipoLogo
+  nome         String
+  posicao      String
+  /// Caminho relativo dentro de UPLOAD_DIR.
+  arquivo      String
+  mime         String
+  tamanhoBytes Int
+  x            Float
+  y            Float
+  tamanho      Float
+  rotacao      Float
+
+  @@index([pedidoId])
+  @@map("pedido_logos")
+}
+
+/// Linha do tempo do pedido (quem mudou o status, quando e por quê).
+model HistoricoStatus {
+  id        String        @id @default(cuid())
+  pedidoId  String
+  pedido    Pedido        @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  de        StatusPedido?
+  para      StatusPedido
+  usuarioId String?
+  usuario   Usuario?      @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  nota      String?
+  criadoEm  DateTime      @default(now())
+
+  @@index([pedidoId, criadoEm])
+  @@map("historico_status")
+}
+
+/// Tabela de preços editável pelo painel (chaves: camisa, calcao, meiao, logo, nomeNumero).
+model ConfigPreco {
+  chave        String   @id
+  valor        Decimal  @db.Decimal(10, 2)
+  atualizadoEm DateTime @updatedAt
+
+  @@map("config_precos")
+}
+
+/// Faixas de desconto progressivo por quantidade.
+model FaixaDesconto {
+  id     Int     @id @default(autoincrement())
+  minimo Int     @unique
+  /// Fração (0.05 = 5%).
+  taxa   Decimal @db.Decimal(5, 4)
+
+  @@map("faixas_desconto")
+}

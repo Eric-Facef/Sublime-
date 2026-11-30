@@ -1,0 +1,17 @@
+# Banco PostgreSQL local para desenvolvimento: `docker compose up -d`
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sublime-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sublime
+      POSTGRES_PASSWORD: sublime
+      POSTGRES_DB: sublime
+    ports:
+      - '5433:5432'
+    volumes:
+      - sublime-pgdata:/var/lib/postgresql/data
+
+volumes:
+  sublime-pgdata:
